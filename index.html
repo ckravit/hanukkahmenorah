@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<!-- Author: ckravit | Last Updated: 2025-12 -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chanukah Menorah</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Spectral:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-gradient-start: #0a1628;
+      --bg-gradient-end: #1a0a2e;
+      --text-primary: #f0e6d3;
+      --text-secondary: #c4a76b;
+      --gold: #d4a84b;
+      --gold-dark: #8b6914;
+      --candle-base: #f5f0e6;
+      --candle-shadow: #d4cfc5;
+      --menorah-gold: linear-gradient(180deg, #d4a84b 0%, #a67c28 50%, #8b6914 100%);
+      --flame-outer: #ff6b35;
+      --flame-inner: #ffd700;
+      --flame-core: #fff8dc;
+    }
+
+    .dark {
+      --bg-gradient-start: #0a1628;
+      --bg-gradient-end: #1a0a2e;
+      --text-primary: #f0e6d3;
+      --text-secondary: #c4a76b;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+      font-family: 'Spectral', serif;
+      overflow: hidden;
+      padding: 20px;
+    }
+
+    .stars {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .star {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: white;
+      border-radius: 50%;
+      opacity: 0.5;
+      animation: twinkle 3s ease-in-out infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.3; transform: scale(1); }
+      50% { opacity: 0.8; transform: scale(1.2); }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 30px;
+    }
+
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      color: var(--text-primary);
+      text-align: center;
+      letter-spacing: 0.1em;
+      text-shadow: 0 0 30px rgba(212, 168, 75, 0.4);
+    }
+
+    .subtitle {
+      font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+      color: var(--text-secondary);
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      margin-top: -15px;
+    }
+
+    .menorah-container {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .candles-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      width: clamp(280px, 80vw, 450px);
+      padding: 0;
+    }
+
+    .candle-holder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+      position: relative;
+    }
+
+    .candle-holder:hover {
+      transform: scale(1.05);
+    }
+
+    .candle-holder:active {
+      transform: scale(0.98);
+    }
+
+    .candle-holder.shamash {
+      margin-bottom: 25px;
+    }
+
+    .candle-wrapper {
+      position: relative;
+    }
+
+    .candle {
+      width: clamp(14px, 3vw, 22px);
+      height: clamp(60px, 12vw, 90px);
+      background: linear-gradient(90deg, var(--candle-shadow) 0%, var(--candle-base) 30%, var(--candle-base) 70%, var(--candle-shadow) 100%);
+      border-radius: 3px 3px 0 0;
+      position: relative;
+      box-shadow: inset -2px 0 4px rgba(0,0,0,0.1);
+    }
+
+    .candle::before {
+      content: '';
+      position: absolute;
+      top: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 2px;
+      height: 8px;
+      background: #2a2a2a;
+      border-radius: 1px;
+    }
+
+    .flame-container {
+      position: absolute;
+      top: -45px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 30px;
+      height: 50px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .candle-holder.lit .flame-container {
+      opacity: 1;
+    }
+
+    .flame {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 16px;
+      height: 35px;
+      background: radial-gradient(ellipse at center bottom, var(--flame-core) 0%, var(--flame-inner) 30%, var(--flame-outer) 60%, transparent 100%);
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      animation: flicker 0.8s ease-in-out infinite alternate;
+      filter: blur(0.5px);
+    }
+
+    .flame::before {
+      content: '';
+      position: absolute;
+      bottom: 2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 8px;
+      height: 20px;
+      background: radial-gradient(ellipse at center bottom, #fff 0%, var(--flame-inner) 50%, transparent 100%);
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      animation: innerFlicker 0.6s ease-in-out infinite alternate;
+    }
+
+    .glow {
+      position: absolute;
+      bottom: -5px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 40px;
+      height: 50px;
+      background: radial-gradient(ellipse at center, rgba(255, 200, 100, 0.6) 0%, rgba(255, 150, 50, 0.3) 40%, transparent 70%);
+      border-radius: 50%;
+      animation: glowPulse 1.5s ease-in-out infinite alternate;
+      filter: blur(8px);
+    }
+
+    @keyframes flicker {
+      0% { transform: translateX(-50%) scaleY(1) scaleX(1) rotate(-1deg); }
+      25% { transform: translateX(-50%) scaleY(1.05) scaleX(0.95) rotate(1deg); }
+      50% { transform: translateX(-50%) scaleY(0.95) scaleX(1.02) rotate(-0.5deg); }
+      75% { transform: translateX(-50%) scaleY(1.02) scaleX(0.98) rotate(0.5deg); }
+      100% { transform: translateX(-50%) scaleY(1) scaleX(1) rotate(1deg); }
+    }
+
+    @keyframes innerFlicker {
+      0% { transform: translateX(-50%) scaleY(1); opacity: 0.9; }
+      100% { transform: translateX(-50%) scaleY(1.1); opacity: 1; }
+    }
+
+    @keyframes glowPulse {
+      0% { opacity: 0.7; transform: translateX(-50%) scale(1); }
+      100% { opacity: 1; transform: translateX(-50%) scale(1.1); }
+    }
+
+    .cup {
+      width: clamp(20px, 4.5vw, 32px);
+      height: clamp(16px, 3vw, 24px);
+      background: var(--menorah-gold);
+      border-radius: 3px 3px 8px 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3), inset 0 -2px 4px rgba(255,255,255,0.2);
+      position: relative;
+    }
+
+    /* Decorative cup rim */
+    .cup::before {
+      content: '';
+      position: absolute;
+      top: -3px;
+      left: -2px;
+      right: -2px;
+      height: 6px;
+      background: linear-gradient(180deg, #e8c36a 0%, #d4a84b 50%, #a67c28 100%);
+      border-radius: 3px 3px 0 0;
+      box-shadow: 0 -1px 3px rgba(0,0,0,0.2);
+    }
+
+    /* Decorative cup base ring */
+    .cup::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 70%;
+      height: 4px;
+      background: linear-gradient(180deg, #a67c28 0%, #8b6914 100%);
+      border-radius: 0 0 4px 4px;
+    }
+
+    .menorah-base {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: -2px;
+    }
+
+    .arms-container {
+      position: relative;
+      width: clamp(280px, 80vw, 450px);
+      height: 95px;
+    }
+
+    /* SVG ornate arms */
+    .ornate-arms {
+      position: absolute;
+      width: 100%;
+      height: 70px;
+      top: 0;
+      left: 0;
+    }
+
+    .ornate-arms svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+    }
+
+    /* Vertical stem connecting to base */
+    .vertical-stem {
+      width: 12px;
+      height: 30px;
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      top: 65px;
+      background: linear-gradient(90deg, #8b6914 0%, #d4a84b 30%, #e8c36a 50%, #d4a84b 70%, #8b6914 100%);
+      border-radius: 0 0 6px 6px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    }
+
+    /* Decorative bulb on stem */
+    .vertical-stem::before {
+      content: '';
+      position: absolute;
+      top: 25%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 18px;
+      height: 18px;
+      background: radial-gradient(circle at 40% 40%, #e8c36a 0%, #d4a84b 40%, #a67c28 70%, #8b6914 100%);
+      border-radius: 50%;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+
+    /* Second decorative element on stem */
+    .vertical-stem::after {
+      content: '';
+      position: absolute;
+      top: 70%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 14px;
+      background: radial-gradient(circle at 40% 40%, #e8c36a 0%, #d4a84b 40%, #a67c28 70%, #8b6914 100%);
+      border-radius: 50%;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .base-platform {
+      width: 50px;
+      height: 10px;
+      background: linear-gradient(180deg, #e8c36a 0%, #d4a84b 50%, #a67c28 100%);
+      border-radius: 5px;
+      margin-top: 0;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    }
+
+    .base-top {
+      width: 90px;
+      height: 14px;
+      background: linear-gradient(180deg, #e8c36a 0%, #d4a84b 30%, #a67c28 70%, #8b6914 100%);
+      border-radius: 7px;
+      margin-top: 4px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      position: relative;
+    }
+
+    /* Decorative pattern on base-top */
+    .base-top::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 60%;
+      height: 4px;
+      background: linear-gradient(90deg, transparent 0%, #8b6914 20%, #a67c28 50%, #8b6914 80%, transparent 100%);
+      border-radius: 2px;
+    }
+
+    .base-middle {
+      width: 110px;
+      height: 12px;
+      background: linear-gradient(180deg, #d4a84b 0%, #a67c28 50%, #8b6914 100%);
+      border-radius: 6px;
+      margin-top: 3px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    }
+
+    .base-bottom {
+      width: 140px;
+      height: 18px;
+      background: linear-gradient(180deg, #d4a84b 0%, #a67c28 30%, #8b6914 60%, #6b5310 100%);
+      border-radius: 9px 9px 12px 12px;
+      margin-top: 3px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      position: relative;
+    }
+
+    /* Decorative feet/legs hint */
+    .base-bottom::before,
+    .base-bottom::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      width: 20px;
+      height: 8px;
+      background: linear-gradient(180deg, #8b6914 0%, #6b5310 100%);
+      border-radius: 0 0 6px 6px;
+    }
+
+    .base-bottom::before {
+      left: 20%;
+    }
+
+    .base-bottom::after {
+      right: 20%;
+    }
+
+    .instructions {
+      color: var(--text-secondary);
+      font-size: clamp(0.85rem, 2vw, 1rem);
+      text-align: center;
+      opacity: 0.8;
+      margin-top: 20px;
+    }
+
+    .night-label {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-top: 10px;
+      margin-bottom: -5px;
+    }
+
+    .night-counter {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 10px;
+      max-width: 400px;
+    }
+
+    .night-btn {
+      background: transparent;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      width: 42px;
+      height: 42px;
+      font-family: 'Spectral', serif;
+      font-size: 1rem;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .night-btn:hover {
+      background: var(--gold);
+      color: var(--bg-gradient-start);
+      transform: scale(1.1);
+    }
+
+    .night-btn:active {
+      transform: scale(0.95);
+    }
+
+    .reset-btn {
+      background: transparent;
+      border: 1px solid rgba(212, 168, 75, 0.4);
+      color: var(--text-secondary);
+      padding: 8px 20px;
+      font-family: 'Spectral', serif;
+      font-size: 0.9rem;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 15px;
+    }
+
+    .reset-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .blessing {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+      color: var(--text-primary);
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      text-align: center;
+      margin-top: 15px;
+      font-style: italic;
+    }
+
+    .blessing.visible {
+      opacity: 0.9;
+    }
+
+    /* Mobile portrait adjustments */
+    @media (max-width: 480px) {
+      body {
+        padding: 15px 10px;
+        justify-content: flex-start;
+        padding-top: 30px;
+      }
+
+      .container {
+        gap: 20px;
+      }
+
+      h1 {
+        font-size: 2rem;
+      }
+
+      .subtitle {
+        font-size: 0.8rem;
+        letter-spacing: 0.2em;
+        margin-top: -10px;
+      }
+
+      .candle {
+        width: 12px;
+        height: 50px;
+      }
+
+      .candle-holder.shamash {
+        margin-bottom: 18px;
+      }
+
+      .flame-container {
+        top: -38px;
+        width: 24px;
+        height: 40px;
+      }
+
+      .flame {
+        width: 12px;
+        height: 28px;
+      }
+
+      .flame::before {
+        width: 6px;
+        height: 16px;
+      }
+
+      .glow {
+        width: 30px;
+        height: 40px;
+      }
+
+      .cup {
+        width: 16px;
+        height: 10px;
+      }
+
+      .candles-row {
+        width: 260px;
+      }
+
+      .arms-container {
+        width: 260px;
+        height: 80px;
+      }
+
+      .ornate-arms {
+        height: 55px;
+      }
+
+      .vertical-stem {
+        height: 28px;
+        width: 10px;
+        top: 52px;
+      }
+
+      .vertical-stem::before {
+        width: 14px;
+        height: 14px;
+      }
+
+      .vertical-stem::after {
+        width: 10px;
+        height: 10px;
+      }
+
+      .base-platform {
+        width: 40px;
+        height: 8px;
+      }
+
+      .base-top {
+        width: 70px;
+        height: 10px;
+      }
+
+      .base-middle {
+        width: 85px;
+        height: 9px;
+      }
+
+      .base-bottom {
+        width: 105px;
+        height: 14px;
+      }
+
+      .base-bottom::before,
+      .base-bottom::after {
+        width: 16px;
+        height: 6px;
+      }
+
+      .instructions {
+        margin-top: 15px;
+        font-size: 0.85rem;
+      }
+
+      .night-label {
+        font-size: 0.8rem;
+        margin-top: 5px;
+      }
+
+      .night-btn {
+        width: 38px;
+        height: 38px;
+        font-size: 0.95rem;
+      }
+
+      .night-counter {
+        gap: 8px;
+      }
+
+      .reset-btn {
+        margin-top: 10px;
+        padding: 6px 16px;
+        font-size: 0.85rem;
+      }
+
+      .blessing {
+        font-size: 1rem;
+        margin-top: 10px;
+      }
+    }
+
+    /* Mobile landscape adjustments */
+    @media (max-height: 500px) and (orientation: landscape) {
+      body {
+        padding: 10px 20px;
+        justify-content: flex-start;
+        overflow-y: auto;
+        min-height: 100vh;
+      }
+
+      .container {
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        padding-bottom: 20px;
+      }
+
+      h1 {
+        font-size: 1.8rem;
+        margin-bottom: -5px;
+      }
+
+      .subtitle {
+        font-size: 0.7rem;
+        margin-top: -5px;
+        margin-bottom: 5px;
+      }
+
+      .menorah-container {
+        transform: scale(0.85);
+        transform-origin: center top;
+        margin: 0;
+      }
+
+      .candle {
+        height: clamp(50px, 18vh, 80px);
+      }
+
+      .candles-row {
+        width: clamp(300px, 70vw, 450px);
+      }
+
+      .arms-container {
+        width: clamp(300px, 70vw, 450px);
+        height: 85px;
+      }
+
+      .ornate-arms {
+        height: 60px;
+      }
+
+      .vertical-stem {
+        height: 28px;
+        top: 57px;
+      }
+
+      .base-top {
+        width: 80px;
+      }
+
+      .base-middle {
+        width: 95px;
+      }
+
+      .base-bottom {
+        width: 115px;
+      }
+
+      .instructions {
+        display: none;
+      }
+
+      .night-label {
+        font-size: 0.75rem;
+        margin: 5px 0 0 0;
+      }
+
+      .night-counter {
+        gap: 8px;
+        max-width: 90vw;
+      }
+
+      .night-btn {
+        width: 36px;
+        height: 36px;
+        font-size: 0.9rem;
+      }
+
+      .reset-btn {
+        margin-top: 8px;
+        padding: 6px 16px;
+        font-size: 0.85rem;
+      }
+
+      .blessing {
+        font-size: 0.9rem;
+        margin-top: 8px;
+      }
+    }
+
+    /* Tablet adjustments */
+    @media (min-width: 481px) and (max-width: 768px) {
+      .container {
+        gap: 25px;
+      }
+
+      .candle {
+        width: 16px;
+        height: 70px;
+      }
+
+      .arms-container {
+        width: 320px;
+      }
+    }
+
+    /* Large screens */
+    @media (min-width: 1200px) {
+      .container {
+        gap: 40px;
+      }
+
+      h1 {
+        font-size: 4rem;
+      }
+
+      .candle {
+        width: 26px;
+        height: 100px;
+      }
+
+      .cup {
+        width: 36px;
+        height: 26px;
+      }
+
+      .flame-container {
+        top: -55px;
+        width: 36px;
+        height: 60px;
+      }
+
+      .flame {
+        width: 20px;
+        height: 45px;
+      }
+
+      .candles-row {
+        width: 540px;
+      }
+
+      .arms-container {
+        width: 540px;
+        height: 110px;
+      }
+
+      .ornate-arms {
+        height: 80px;
+      }
+
+      .vertical-stem {
+        height: 35px;
+        width: 14px;
+        top: 75px;
+      }
+
+      .vertical-stem::before {
+        width: 22px;
+        height: 22px;
+      }
+
+      .vertical-stem::after {
+        width: 16px;
+        height: 16px;
+      }
+
+      .base-platform {
+        width: 60px;
+        height: 12px;
+      }
+
+      .base-top {
+        width: 110px;
+        height: 16px;
+      }
+
+      .base-middle {
+        width: 130px;
+        height: 14px;
+      }
+
+      .base-bottom {
+        width: 165px;
+        height: 22px;
+      }
+
+      .base-bottom::before,
+      .base-bottom::after {
+        width: 26px;
+        height: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stars" id="stars"></div>
+
+  <div class="container">
+    <h1>חֲנֻכָּה</h1>
+    <p class="subtitle">Festival of Lights</p>
+
+    <div class="menorah-container">
+      <div class="candles-row" id="candlesRow"></div>
+
+      <div class="menorah-base">
+        <div class="arms-container">
+          <div class="ornate-arms">
+            <svg viewBox="0 0 450 90" preserveAspectRatio="xMidYMid meet">
+              <defs>
+                <linearGradient id="goldGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" style="stop-color:#e8c36a"/>
+                  <stop offset="40%" style="stop-color:#d4a84b"/>
+                  <stop offset="70%" style="stop-color:#a67c28"/>
+                  <stop offset="100%" style="stop-color:#8b6914"/>
+                </linearGradient>
+                <linearGradient id="goldGradientH" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" style="stop-color:#8b6914"/>
+                  <stop offset="30%" style="stop-color:#d4a84b"/>
+                  <stop offset="50%" style="stop-color:#e8c36a"/>
+                  <stop offset="70%" style="stop-color:#d4a84b"/>
+                  <stop offset="100%" style="stop-color:#8b6914"/>
+                </linearGradient>
+              </defs>
+
+              <!-- Candle positions: 25, 75, 125, 175, 225, 275, 325, 375, 425 (evenly spaced) -->
+
+              <!-- Left Branch Arms -->
+              <!-- Branch 1 (outermost left) - position 25 -->
+              <path d="M 28 8
+                       C 28 22, 40 36, 60 48
+                       C 80 58, 120 64, 160 66
+                       L 219 66
+                       L 219 72
+                       L 155 72
+                       C 110 70, 65 62, 45 48
+                       C 25 34, 22 20, 22 8
+                       Z" fill="url(#goldGradient)" stroke="#a67c28" stroke-width="0.5"/>
+              <!-- Leaf buds on branch 1 -->
+              <ellipse cx="42" cy="30" rx="5" ry="8" fill="#d4a84b" transform="rotate(-35 42 30)"/>
+              <ellipse cx="70" cy="50" rx="4" ry="7" fill="#d4a84b" transform="rotate(-20 70 50)"/>
+
+              <!-- Branch 2 - position 75 -->
+              <path d="M 78 8
+                       C 78 20, 88 32, 105 42
+                       C 125 54, 160 60, 190 62
+                       L 219 62
+                       L 219 68
+                       L 185 68
+                       C 150 66, 110 58, 90 44
+                       C 72 32, 72 18, 72 8
+                       Z" fill="url(#goldGradient)" stroke="#a67c28" stroke-width="0.5"/>
+              <!-- Leaf buds on branch 2 -->
+              <ellipse cx="95" cy="28" rx="4" ry="7" fill="#d4a84b" transform="rotate(-30 95 28)"/>
+              <ellipse cx="120" cy="46" rx="4" ry="6" fill="#d4a84b" transform="rotate(-15 120 46)"/>
+
+              <!-- Branch 3 - position 125 -->
+              <path d="M 128 8
+                       C 128 18, 138 28, 155 38
+                       C 175 48, 195 54, 210 56
+                       L 219 56
+                       L 219 62
+                       L 205 62
+                       C 185 60, 160 52, 140 40
+                       C 122 28, 122 16, 122 8
+                       Z" fill="url(#goldGradient)" stroke="#a67c28" stroke-width="0.5"/>
+              <!-- Leaf bud on branch 3 -->
+              <ellipse cx="145" cy="24" rx="4" ry="6" fill="#d4a84b" transform="rotate(-25 145 24)"/>
+
+              <!-- Branch 4 (innermost left) - position 175 -->
+              <path d="M 178 8
+                       C 178 16, 188 26, 200 34
+                       C 210 42, 219 48, 219 52
+                       L 219 56
+                       L 213 56
+                       C 210 50, 198 42, 188 34
+                       C 178 26, 172 16, 172 8
+                       Z" fill="url(#goldGradient)" stroke="#a67c28" stroke-width="0.5"/>
+
+              <!-- Right Branch Arms (mirrored) -->
+              <!-- Branch 1 (outermost right) - position 425 -->
+              <path d="M 422 8
+                       C 422 22, 410 36, 390 48
+                       C 370 58, 330 64, 290 66
+                       L 231 66
+                       L 231 72
+                       L 295 72
+                       C 340 70, 385 62, 405 48
+                       C 425 34, 428 20, 428 8
+                       Z" fill="url(#goldGradient)" stroke="#a67c28" stroke-width="0.5"/>
+              <!-- Leaf buds on branch 1 right -->
+              <ellipse cx="408" cy="30" rx="5" ry="8" fill="#d4a84b" transform="rotate(35 408 30)"/>
+              <ellipse cx="380" cy="50" rx="4" ry="7" fill="#d4a84b" transform="rotate(20 380 50)"/>
+
+              <!-- Branch 2 right - position 375 -->
+              <path d="M 372 8
+                       C 372 20, 362 32, 345 42
+                       C 325 54, 290 60, 260 62
+                       L 231 62
+                       L 231 68
+                       L 265 68
+                       C 300 66, 340 58, 360 44
+                       C 378 32, 378 18, 378 8
+                       Z" fill="url(#goldGradient)" stroke="#a67c28" stroke-width="0.5"/>
+              <!-- Leaf buds on branch 2 right -->
+              <ellipse cx="355" cy="28" rx="4" ry="7" fill="#d4a84b" transform="rotate(30 355 28)"/>
+              <ellipse cx="330" cy="46" rx="4" ry="6" fill="#d4a84b" transform="rotate(15 330 46)"/>
+
+              <!-- Branch 3 right - position 325 -->
+              <path d="M 322 8
+                       C 322 18, 312 28, 295 38
+                       C 275 48, 255 54, 240 56
+                       L 231 56
+                       L 231 62
+                       L 245 62
+                       C 265 60, 290 52, 310 40
+                       C 328 28, 328 16, 328 8
+                       Z" fill="url(#goldGradient)" stroke="#a67c28" stroke-width="0.5"/>
+              <!-- Leaf bud on branch 3 right -->
+              <ellipse cx="305" cy="24" rx="4" ry="6" fill="#d4a84b" transform="rotate(25 305 24)"/>
+
+              <!-- Branch 4 (innermost right) - position 275 -->
+              <path d="M 272 8
+                       C 272 16, 262 26, 250 34
+                       C 240 42, 231 48, 231 52
+                       L 231 56
+                       L 237 56
+                       C 240 50, 252 42, 262 34
+                       C 272 26, 278 16, 278 8
+                       Z" fill="url(#goldGradient)" stroke="#a67c28" stroke-width="0.5"/>
+
+              <!-- Central stem top section -->
+              <rect x="216" y="52" width="18" height="38" rx="3" fill="url(#goldGradientH)"/>
+
+              <!-- Decorative ring on stem -->
+              <ellipse cx="225" cy="62" rx="12" ry="4" fill="#e8c36a"/>
+              <ellipse cx="225" cy="62" rx="9" ry="3" fill="#a67c28"/>
+
+              <!-- Star of David -->
+              <g transform="translate(225, 78)">
+                <!-- Upper triangle -->
+                <polygon points="0,-9 7.8,4.5 -7.8,4.5" fill="none" stroke="#e8c36a" stroke-width="2"/>
+                <!-- Lower triangle -->
+                <polygon points="0,9 7.8,-4.5 -7.8,-4.5" fill="none" stroke="#e8c36a" stroke-width="2"/>
+              </g>
+
+              <!-- Decorative cups/holders at top of each branch - evenly spaced -->
+              <ellipse cx="25" cy="6" rx="6" ry="3" fill="#e8c36a"/>
+              <ellipse cx="75" cy="6" rx="6" ry="3" fill="#e8c36a"/>
+              <ellipse cx="125" cy="6" rx="6" ry="3" fill="#e8c36a"/>
+              <ellipse cx="175" cy="6" rx="6" ry="3" fill="#e8c36a"/>
+              <ellipse cx="225" cy="4" rx="7" ry="4" fill="#e8c36a"/>
+              <ellipse cx="275" cy="6" rx="6" ry="3" fill="#e8c36a"/>
+              <ellipse cx="325" cy="6" rx="6" ry="3" fill="#e8c36a"/>
+              <ellipse cx="375" cy="6" rx="6" ry="3" fill="#e8c36a"/>
+              <ellipse cx="425" cy="6" rx="6" ry="3" fill="#e8c36a"/>
+            </svg>
+          </div>
+          <div class="vertical-stem"></div>
+        </div>
+        <div class="base-platform"></div>
+        <div class="base-top"></div>
+        <div class="base-middle"></div>
+        <div class="base-bottom"></div>
+      </div>
+    </div>
+
+    <p class="instructions">Tap each candle to light or extinguish</p>
+
+    <p class="night-label">Select Night</p>
+    <div class="night-counter">
+      <button class="night-btn" onclick="setNight(1)">1</button>
+      <button class="night-btn" onclick="setNight(2)">2</button>
+      <button class="night-btn" onclick="setNight(3)">3</button>
+      <button class="night-btn" onclick="setNight(4)">4</button>
+      <button class="night-btn" onclick="setNight(5)">5</button>
+      <button class="night-btn" onclick="setNight(6)">6</button>
+      <button class="night-btn" onclick="setNight(7)">7</button>
+      <button class="night-btn" onclick="setNight(8)">8</button>
+    </div>
+
+    <button class="reset-btn" onclick="resetAll()">Extinguish All</button>
+
+    <p class="blessing" id="blessing">✡ Baruch atah Adonai... ✡</p>
+  </div>
+
+  <script>
+    // Dark mode detection
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      document.documentElement.classList.add('dark');
+    }
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+      if (event.matches) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    });
+
+    // Generate stars
+    const starsContainer = document.getElementById('stars');
+    for (let i = 0; i < 80; i++) {
+      const star = document.createElement('div');
+      star.className = 'star';
+      star.style.left = Math.random() * 100 + '%';
+      star.style.top = Math.random() * 100 + '%';
+      star.style.animationDelay = Math.random() * 3 + 's';
+      star.style.width = (Math.random() * 2 + 1) + 'px';
+      star.style.height = star.style.width;
+      starsContainer.appendChild(star);
+    }
+
+    // Candle order: 4 left, shamash, 4 right
+    const candleOrder = [0, 1, 2, 3, 'shamash', 4, 5, 6, 7];
+    const candleStates = {};
+
+    function createCandle(index, isShamash = false) {
+      const holder = document.createElement('div');
+      holder.className = 'candle-holder' + (isShamash ? ' shamash' : '');
+      holder.dataset.index = index;
+
+      holder.innerHTML = `
+        <div class="candle-wrapper">
+          <div class="flame-container">
+            <div class="glow"></div>
+            <div class="flame"></div>
+          </div>
+          <div class="candle"></div>
+        </div>
+        <div class="cup"></div>
+      `;
+
+      holder.addEventListener('click', () => toggleCandle(holder, index));
+      return holder;
+    }
+
+    function toggleCandle(holder, index) {
+      const isLit = holder.classList.toggle('lit');
+      candleStates[index] = isLit;
+      updateBlessing();
+    }
+
+    function updateBlessing() {
+      const litCount = Object.values(candleStates).filter(Boolean).length;
+      const blessing = document.getElementById('blessing');
+      blessing.classList.toggle('visible', litCount > 0);
+    }
+
+    function setNight(night) {
+      resetAll();
+
+      // Light shamash first
+      const shamashHolder = document.querySelector('[data-index="shamash"]');
+      if (shamashHolder) {
+        shamashHolder.classList.add('lit');
+        candleStates['shamash'] = true;
+      }
+
+      // Light candles from right to left (traditional order)
+      // Candles are indexed 0-7, with 7 being rightmost
+      for (let i = 0; i < night; i++) {
+        const candleIndex = 7 - i;
+        const holder = document.querySelector(`[data-index="${candleIndex}"]`);
+        if (holder) {
+          setTimeout(() => {
+            holder.classList.add('lit');
+            candleStates[candleIndex] = true;
+            updateBlessing();
+          }, (i + 1) * 200);
+        }
+      }
+
+      updateBlessing();
+    }
+
+    function resetAll() {
+      document.querySelectorAll('.candle-holder').forEach(holder => {
+        holder.classList.remove('lit');
+      });
+      Object.keys(candleStates).forEach(key => {
+        candleStates[key] = false;
+      });
+      updateBlessing();
+    }
+
+    // Initialize menorah
+    const candlesRow = document.getElementById('candlesRow');
+    candleOrder.forEach(index => {
+      const isShamash = index === 'shamash';
+      candlesRow.appendChild(createCandle(index, isShamash));
+      candleStates[index] = false;
+    });
+  </script>
+</body>
+</html>
