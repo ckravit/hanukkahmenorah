@@ -1,6 +1,6 @@
 # Hanukkah Menorah
 
-A simple, interactive menorah that runs in a web browser.
+A simple, interactive Hanukkah menorah (_hanukkiyah_) that runs in a web browser.
 
 ## Features
 
