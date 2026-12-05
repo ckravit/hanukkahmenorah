@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Author: ckravit | Last Updated: 2025-12 -->
+<!-- Author: ckravit | Last Updated: 2026-12 -->
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -40,10 +40,11 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-start;
       background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
       font-family: 'Spectral', serif;
-      overflow: hidden;
+      overflow-x: hidden;
+      overflow-y: auto;
       padding: 20px;
     }
 
@@ -80,6 +81,84 @@
       flex-direction: column;
       align-items: center;
       gap: 30px;
+      margin-block: auto;
+    }
+
+    .prayers {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 900px);
+      margin: 40px auto 20px;
+      color: var(--text-primary);
+    }
+
+    .prayers-title {
+      margin-bottom: 20px;
+      color: var(--gold);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.8rem, 5vw, 2.5rem);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-align: center;
+      text-shadow: 0 0 24px rgba(212, 168, 75, 0.25);
+    }
+
+    .prayer-card {
+      margin-bottom: 18px;
+      padding: clamp(18px, 4vw, 28px);
+      border: 1px solid rgba(212, 168, 75, 0.45);
+      border-radius: 14px;
+      background: rgba(10, 22, 40, 0.66);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.2);
+    }
+
+    .prayer-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 16px;
+      margin-bottom: 16px;
+      color: var(--gold);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+    }
+
+    .first-night-label {
+      color: var(--text-secondary);
+      font-family: 'Spectral', serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .prayer-part + .prayer-part {
+      margin-top: 16px;
+    }
+
+    .prayer-part h4 {
+      margin-bottom: 6px;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      font-weight: 400;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .prayer-hebrew {
+      font-family: 'Noto Serif Hebrew', 'Times New Roman', serif;
+      font-size: clamp(1.2rem, 3.5vw, 1.55rem);
+      line-height: 1.9;
+      text-align: right;
+    }
+
+    .prayer-transliteration {
+      font-style: italic;
+      line-height: 1.75;
+    }
+
+    .prayer-translation {
+      line-height: 1.75;
     }
 
     h1 {
@@ -506,6 +585,10 @@
         gap: 20px;
       }
 
+      .prayers {
+        margin-top: 30px;
+      }
+
       h1 {
         font-size: 2rem;
       }
@@ -653,6 +736,10 @@
         gap: 10px;
         width: 100%;
         padding-bottom: 20px;
+      }
+
+      .prayers {
+        margin-top: 20px;
       }
 
       h1 {
@@ -1032,6 +1119,74 @@
 
     <p class="blessing" id="blessing">✡ Baruch atah Adonai... ✡</p>
   </div>
+
+  <section class="prayers" aria-labelledby="prayers-title">
+    <h2 class="prayers-title" id="prayers-title">Hanukkah Blessings</h2>
+
+    <article class="prayer-card" aria-labelledby="blessing-one-title">
+      <h3 class="prayer-heading" id="blessing-one-title">Blessing 1</h3>
+      <div class="prayer-part">
+        <h4>Hebrew</h4>
+        <p class="prayer-hebrew" lang="he" dir="rtl">
+          בָּרוּךְ אַתָּה, יְיָ<br>
+          אֱלֹהֵֽינוּ, מֶֽלֶךְ הָעוֹלָם,<br>
+          אֲשֶׁר קִדְּשָֽׁנוּ בְּמִצְוֺתָיו<br>
+          וְצִוָּֽנוּ לְהַדְלִיק נֵר שֶׁל חֲנֻכָּה.
+        </p>
+      </div>
+      <div class="prayer-part">
+        <h4>Transliteration</h4>
+        <p class="prayer-transliteration">Baruch atah, Adonai Eloheinu, Melech haolam, asher kid’shanu b’mitzvotav v’tsivanu l’hadlik ner shel Hanukkah.</p>
+      </div>
+      <div class="prayer-part">
+        <h4>English</h4>
+        <p class="prayer-translation">Blessed are You, Lord our God, Ruler of the universe, who has made us holy through Your commandments and commanded us to kindle the Hanukkah lights.</p>
+      </div>
+    </article>
+
+    <article class="prayer-card" aria-labelledby="blessing-two-title">
+      <h3 class="prayer-heading" id="blessing-two-title">Blessing 2</h3>
+      <div class="prayer-part">
+        <h4>Hebrew</h4>
+        <p class="prayer-hebrew" lang="he" dir="rtl">
+          בָּרוּךְ אַתָּה, יְיָ<br>
+          אֱלֹהֵֽינוּ, מֶֽלֶךְ הָעוֹלָם,<br>
+          שֶׁעָשָׂה נִסִּים לַאֲבוֹתֵֽינוּ <em>[וְאִמּוֹתֵֽינוּ]</em><br>
+          בַּיָּמִים הָהֵם בַּזְּמַן הַזֶּה.
+        </p>
+      </div>
+      <div class="prayer-part">
+        <h4>Transliteration</h4>
+        <p class="prayer-transliteration">Baruch atah, Adonai Eloheinu, Melech haolam, she-asah nisim laavoteinu [v’imoteinu] bayamim hahaeim baz’man hazeh.</p>
+      </div>
+      <div class="prayer-part">
+        <h4>English</h4>
+        <p class="prayer-translation">Blessed are You, lord our God, Ruler of the universe, who performed wonderous deeds for our ancestors at this season.</p>
+      </div>
+    </article>
+
+    <article class="prayer-card" aria-labelledby="blessing-three-title">
+      <h3 class="prayer-heading" id="blessing-three-title">
+        <span>Blessing 3</span>
+        <span class="first-night-label">First night only</span>
+      </h3>
+      <div class="prayer-part">
+        <h4>Hebrew</h4>
+        <p class="prayer-hebrew" lang="he" dir="rtl">
+          בָּרוּךְ אַתָּה, יְיָ אֱלֹהֵינוּ, מֶלֶךְ הָעוֹלָם,<br>
+          שֶׁהֶחֱיָנוּ וְקִיְּמָנוּ וְהִגִּיעָנוּ לַזְּמַן הַזֶּה.
+        </p>
+      </div>
+      <div class="prayer-part">
+        <h4>Transliteration</h4>
+        <p class="prayer-transliteration">Baruch atah, Adonai Eloheinu, Melech haolam, shehecheyanu v'kiy'manu v'higiyanu laz'man hazeh.</p>
+      </div>
+      <div class="prayer-part">
+        <h4>English</h4>
+        <p class="prayer-translation">Blessed are You, lord our God, Ruler of the universe, who has given us life and sustained us and enabled us to reach this season.</p>
+      </div>
+    </article>
+  </section>
 
   <script>
     // Dark mode detection
