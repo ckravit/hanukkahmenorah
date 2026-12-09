@@ -1217,6 +1217,8 @@
     // Candle order: 4 left, shamash, 4 right
     const candleOrder = [0, 1, 2, 3, 'shamash', 4, 5, 6, 7];
     const candleStates = {};
+    const lightingTimeouts = [];
+    const lightingDelayMs = 220; // Adjust this value to change the pause between candles.
 
     function createCandle(index, isShamash = false) {
       const holder = document.createElement('div');
@@ -1251,26 +1253,29 @@
     }
 
     function setNight(night) {
+      if (!Number.isInteger(night) || night < 1 || night > 8) return;
+
       resetAll();
 
-      // Light shamash first
+      // Light the shamash first, then light the selected candles from left to right.
       const shamashHolder = document.querySelector('[data-index="shamash"]');
       if (shamashHolder) {
         shamashHolder.classList.add('lit');
         candleStates['shamash'] = true;
       }
 
-      // Light candles from right to left (traditional order)
-      // Candles are indexed 0-7, with 7 being rightmost
+      // Candles are placed from right to left as the nights progress.
+      // For the selected night, light the candles that are present from left to right.
       for (let i = 0; i < night; i++) {
-        const candleIndex = 7 - i;
+        const candleIndex = 8 - night + i;
         const holder = document.querySelector(`[data-index="${candleIndex}"]`);
         if (holder) {
-          setTimeout(() => {
+          const timeoutId = setTimeout(() => {
             holder.classList.add('lit');
             candleStates[candleIndex] = true;
             updateBlessing();
-          }, (i + 1) * 200);
+          }, (i + 1) * lightingDelayMs);
+          lightingTimeouts.push(timeoutId);
         }
       }
 
@@ -1278,6 +1283,9 @@
     }
 
     function resetAll() {
+      lightingTimeouts.forEach(timeoutId => clearTimeout(timeoutId));
+      lightingTimeouts.length = 0;
+
       document.querySelectorAll('.candle-holder').forEach(holder => {
         holder.classList.remove('lit');
       });
