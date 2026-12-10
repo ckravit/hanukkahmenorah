@@ -1315,12 +1315,12 @@
       removeCandles();
 
       // Place the Shamash first, then add the selected candles from right to left.
-      placeCandle('shamash');
       const firstCandleIndex = 8 - night;
       const placementOrder = Array.from(
         { length: night },
         (_, offset) => 7 - offset
       );
+      placementOrder.unshift('shamash');
 
       placementOrder.forEach((candleIndex, position) => {
         scheduleAction(() => {
