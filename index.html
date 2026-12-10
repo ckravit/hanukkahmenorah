@@ -186,11 +186,26 @@
     }
 
     .candles-row {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
+      display: grid;
+      grid-template-columns: repeat(9, minmax(0, 1fr));
+      grid-template-rows: minmax(0, 1fr);
+      align-items: stretch;
       width: clamp(280px, 80vw, 450px);
+      height: calc(clamp(60px, 12vw, 90px) + clamp(16px, 3vw, 24px) + 25px);
       padding: 0;
+    }
+
+    .candle-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      min-width: 0;
+      position: relative;
+    }
+
+    .candle-slot.shamash {
+      padding-bottom: 25px;
     }
 
     .candle-holder {
@@ -208,10 +223,6 @@
 
     .candle-holder:active {
       transform: scale(0.98);
-    }
-
-    .candle-holder.shamash {
-      margin-bottom: 25px;
     }
 
     .candle-wrapper {
@@ -604,8 +615,8 @@
         height: 50px;
       }
 
-      .candle-holder.shamash {
-        margin-bottom: 18px;
+      .candle-slot.shamash {
+        padding-bottom: 18px;
       }
 
       .flame-container {
@@ -636,6 +647,7 @@
 
       .candles-row {
         width: 260px;
+        height: calc(50px + 10px + 18px);
       }
 
       .arms-container {
@@ -765,6 +777,7 @@
 
       .candles-row {
         width: clamp(300px, 70vw, 450px);
+        height: calc(clamp(50px, 18vh, 80px) + clamp(16px, 3vw, 24px) + 25px);
       }
 
       .arms-container {
@@ -836,7 +849,15 @@
         height: 70px;
       }
 
+      .candles-row {
+        height: calc(70px + clamp(16px, 3vw, 24px) + 25px);
+      }
+
       .arms-container {
+        width: 320px;
+      }
+
+      .candles-row {
         width: 320px;
       }
     }
@@ -874,6 +895,7 @@
 
       .candles-row {
         width: 540px;
+        height: calc(100px + 26px + 25px);
       }
 
       .arms-container {
@@ -1217,8 +1239,11 @@
     // Candle order: 4 left, shamash, 4 right
     const candleOrder = [0, 1, 2, 3, 'shamash', 4, 5, 6, 7];
     const candleStates = {};
-    const lightingTimeouts = [];
-    const lightingDelayMs = 220; // Adjust this value to change the pause between candles.
+    const candleSlots = {};
+    const scheduledActions = [];
+    const placementDelayMs = 220; // Adjust this value to change the pause between candle placements.
+    const lightingDelayMs = 220; // Adjust this value to change the pause between candles lighting.
+    const restoreDelayMs = 25; // Keeps the full-candle reset quick while showing each candle being placed.
 
     function createCandle(index, isShamash = false) {
       const holder = document.createElement('div');
@@ -1233,7 +1258,6 @@
           </div>
           <div class="candle"></div>
         </div>
-        <div class="cup"></div>
       `;
 
       holder.addEventListener('click', () => toggleCandle(holder, index));
@@ -1252,42 +1276,23 @@
       blessing.classList.toggle('visible', litCount > 0);
     }
 
-    function setNight(night) {
-      if (!Number.isInteger(night) || night < 1 || night > 8) return;
-
-      resetAll();
-
-      // Light the shamash first, then light the selected candles from left to right.
-      const shamashHolder = document.querySelector('[data-index="shamash"]');
-      if (shamashHolder) {
-        shamashHolder.classList.add('lit');
-        candleStates['shamash'] = true;
-      }
-
-      // Candles are placed from right to left as the nights progress.
-      // For the selected night, light the candles that are present from left to right.
-      for (let i = 0; i < night; i++) {
-        const candleIndex = 8 - night + i;
-        const holder = document.querySelector(`[data-index="${candleIndex}"]`);
-        if (holder) {
-          const timeoutId = setTimeout(() => {
-            holder.classList.add('lit');
-            candleStates[candleIndex] = true;
-            updateBlessing();
-          }, (i + 1) * lightingDelayMs);
-          lightingTimeouts.push(timeoutId);
-        }
-      }
-
-      updateBlessing();
+    function scheduleAction(callback, delayMs) {
+      const timeoutId = setTimeout(() => {
+        const timeoutIndex = scheduledActions.indexOf(timeoutId);
+        if (timeoutIndex !== -1) scheduledActions.splice(timeoutIndex, 1);
+        callback();
+      }, delayMs);
+      scheduledActions.push(timeoutId);
     }
 
-    function resetAll() {
-      lightingTimeouts.forEach(timeoutId => clearTimeout(timeoutId));
-      lightingTimeouts.length = 0;
+    function cancelScheduledActions() {
+      scheduledActions.forEach(timeoutId => clearTimeout(timeoutId));
+      scheduledActions.length = 0;
+    }
 
-      document.querySelectorAll('.candle-holder').forEach(holder => {
-        holder.classList.remove('lit');
+    function removeCandles() {
+      Object.values(candleSlots).forEach(slot => {
+        slot.querySelector('.candle-holder')?.remove();
       });
       Object.keys(candleStates).forEach(key => {
         candleStates[key] = false;
@@ -1295,12 +1300,83 @@
       updateBlessing();
     }
 
+    function placeCandle(index) {
+      const isShamash = index === 'shamash';
+      const holder = createCandle(index, isShamash);
+      const slot = candleSlots[index];
+      slot.insertBefore(holder, slot.querySelector('.cup'));
+      candleStates[index] = false;
+    }
+
+    function setNight(night) {
+      if (!Number.isInteger(night) || night < 1 || night > 8) return;
+
+      cancelScheduledActions();
+      removeCandles();
+
+      // Place the Shamash first, then add the selected candles from right to left.
+      placeCandle('shamash');
+      const firstCandleIndex = 8 - night;
+      const placementOrder = Array.from(
+        { length: night },
+        (_, offset) => 7 - offset
+      );
+
+      placementOrder.forEach((candleIndex, position) => {
+        scheduleAction(() => {
+          placeCandle(candleIndex);
+
+          if (position === placementOrder.length - 1) {
+            scheduleAction(() => lightNight(firstCandleIndex, night), lightingDelayMs);
+          }
+        }, (position + 1) * placementDelayMs);
+      });
+    }
+
+    function lightNight(firstCandleIndex, night) {
+      // The Shamash lights first; the selected candles light from left to right.
+      const shamashHolder = document.querySelector('[data-index="shamash"]');
+      if (shamashHolder) {
+        shamashHolder.classList.add('lit');
+        candleStates['shamash'] = true;
+      }
+
+      for (let offset = 0; offset < night; offset++) {
+        const candleIndex = firstCandleIndex + offset;
+        scheduleAction(() => {
+          const holder = document.querySelector(`[data-index="${candleIndex}"]`);
+          if (holder) {
+            holder.classList.add('lit');
+            candleStates[candleIndex] = true;
+            updateBlessing();
+          }
+        }, (offset + 1) * lightingDelayMs);
+      }
+
+      updateBlessing();
+    }
+
+    function resetAll() {
+      cancelScheduledActions();
+      removeCandles();
+
+      // Restore the full set quickly so the candles can be used for custom lighting.
+      candleOrder.forEach((index, position) => {
+        scheduleAction(() => placeCandle(index), (position + 1) * restoreDelayMs);
+      });
+    }
+
     // Initialize menorah
     const candlesRow = document.getElementById('candlesRow');
     candleOrder.forEach(index => {
-      const isShamash = index === 'shamash';
-      candlesRow.appendChild(createCandle(index, isShamash));
-      candleStates[index] = false;
+      const slot = document.createElement('div');
+      slot.className = 'candle-slot' + (index === 'shamash' ? ' shamash' : '');
+      const cup = document.createElement('div');
+      cup.className = 'cup';
+      slot.appendChild(cup);
+      candlesRow.appendChild(slot);
+      candleSlots[index] = slot;
+      placeCandle(index);
     });
   </script>
 </body>
